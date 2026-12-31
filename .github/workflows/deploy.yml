@@ -54,14 +54,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check this run is on the latest release, from main
+      - name: Check the app ID is set and this run is on the latest release, from main
         env:
           GH_TOKEN: ${{ github.token }}
           REF_TYPE: ${{ github.ref_type }}
           TAG: ${{ github.ref_name }}
           MODE: ${{ inputs.mode || 'preview-and-publish' }}
           OLDER_RELEASE: ${{ inputs.older-release || false }}
+          APP_ID: ${{ vars.GODADDY_APP_ID }}
         run: |
+          # Without an ID, the reusable workflow deploys to the account's only
+          # Node.js app, which could be a different app altogether.
+          if [ -z "$APP_ID" ]; then
+            echo "::error::GODADDY_APP_ID isn't set. Add it as a repository variable; an environment variable isn't visible here." >&2
+            exit 1
+          fi
           if [ "$REF_TYPE" != "tag" ]; then
             echo "::error::Deploy only runs on a release tag. Under \"Use workflow from\", pick the release's tag, not a branch." >&2
             exit 1
@@ -88,7 +95,7 @@ jobs:
           # release back on live.
           latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" || latest=""
           if [ "$latest" != "$TAG" ]; then
-            echo "::error::$TAG is not the latest release (${latest:-unknown} is). To roll back to it, run Deploy on $TAG with \"older-release\" checked." >&2
+            echo "::error::$TAG is not the latest release (${latest:-unknown} is). To roll back to it, run Deploy on $TAG with \"older-release\" checked and the mode set to preview-and-publish." >&2
             exit 1
           fi
 
