@@ -1,0 +1,17 @@
+{
+  "name": "cyall-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "cyall.dev: short links that redirect to ContextY'all.",
+  "license": "MIT",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "echo build",
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}
