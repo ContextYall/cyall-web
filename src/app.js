@@ -35,7 +35,8 @@ function handle(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     return send(res, 405, `cyall.dev only redirects links. Send API requests to ${TARGET}.`, { Allow: 'GET, HEAD' });
   }
-  // For this app's own monitoring. Entry ids are 16 characters, so no link
+  // For the platform's health checks, which can't use a path that redirects to
+  // another site (README "Setup, once"). Entry ids are 16 characters, so no link
   // can clash with it.
   if (req.url === '/health') return send(res, 200, 'ok', { 'Cache-Control': 'no-store' });
 

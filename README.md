@@ -9,7 +9,7 @@ A link such as `https://cyall.dev/Wq8ZrN4sYc1HtU6J` names a ContextY'all entry b
 | Request | Response |
 | --- | --- |
 | `GET` or `HEAD` on any path | `302` to `https://contextyall.dev` with the same path and query. The plain-text body names the address, for clients that don't follow redirects. |
-| `GET` or `HEAD /health` | `200 ok`, for monitoring |
+| `GET` or `HEAD /health` | `200 ok`, for the platform's health checks |
 | Any other method | `405`. Send API requests to contextyall.dev. |
 
 - **It redirects and never proxies.** API keys and entries don't pass through it, and it doesn't read or log request headers. Don't send an API key to cyall.dev: use contextyall.dev directly.
@@ -51,7 +51,10 @@ To deploy by hand, run **Deploy** from the Actions tab and pick a release tag un
 
 ### Setup, once
 
-1. In the hosting panel, leave Git sync disconnected for the app. The platform refuses uploads while it's connected.
+1. In the hosting panel:
+   - Create the app by uploading a zip of the source.
+   - In the app's General settings, set the root path to `/health`. The platform's health checks can't use `/`, because it redirects to another site.
+   - Leave Git sync disconnected. The platform refuses uploads while it's connected.
 2. Create a GoDaddy Personal Access Token with `hosting.application:read`, `hosting.source:read`, `hosting.source:write` and `hosting.deployment:execute`.
 3. In this repository's settings, create the environment `production`. Under "Deployment branches and tags", choose "Selected branches and tags" and add only the **tag** rule `*.*.*`. Add the token there as the environment secret `GODADDY_PAT`.
 4. Add a tag ruleset for `*.*.*` with "Restrict updates" and "Restrict deletions" on. Leave "Restrict creations" off, because the release workflow creates the tags.
